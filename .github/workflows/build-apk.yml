@@ -32,3 +32,5 @@ jobs:
           retention-days: 14
 
 # Rebuild APK for the latest in-app help page.
+
+# Trigger rebuild after keyboard and help fixes.
