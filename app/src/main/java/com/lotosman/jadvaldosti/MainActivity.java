@@ -12,18 +12,31 @@ import java.util.Locale;
 public class MainActivity extends Activity {
     private WebView webView;
     private TextToSpeech tts;
-    private boolean ttsReady = false;
+    private volatile boolean ttsReady = false;
+    private volatile boolean ttsChecked = false;
 
     @Override public void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(0xFF173F2B);
         getWindow().setNavigationBarColor(0xFF103B2A);
+
         tts = new TextToSpeech(this, status -> {
-            if (status == TextToSpeech.SUCCESS) {
+            ttsChecked = true;
+            if (status == TextToSpeech.SUCCESS && tts != null) {
                 int result = tts.setLanguage(new Locale("fa", "IR"));
-                ttsReady = result != TextToSpeech.LANG_MISSING_DATA && result != TextToSpeech.LANG_NOT_SUPPORTED;
+                if (result == TextToSpeech.LANG_MISSING_DATA ||
+                    result == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    result = tts.setLanguage(new Locale("fa"));
+                }
+                ttsReady = result != TextToSpeech.LANG_MISSING_DATA &&
+                           result != TextToSpeech.LANG_NOT_SUPPORTED;
+                if (ttsReady) {
+                    tts.setSpeechRate(0.82f);
+                    tts.setPitch(1.0f);
+                }
             }
         });
+
         webView = new WebView(this);
         webView.setWebViewClient(new WebViewClient());
         webView.setWebChromeClient(new WebChromeClient());
@@ -35,12 +48,21 @@ public class MainActivity extends Activity {
     }
 
     private class TtsBridge {
-        @JavascriptInterface public void speak(String text) {
+        @JavascriptInterface public boolean isReady() {
+            return ttsReady && tts != null;
+        }
+        @JavascriptInterface public String getStatus() {
+            if (!ttsChecked) return "loading";
+            return ttsReady ? "ready" : "missing";
+        }
+        @JavascriptInterface public boolean speak(String text) {
+            if (!ttsReady || tts == null || text == null || text.trim().isEmpty()) return false;
             runOnUiThread(() -> {
-                if (tts != null && ttsReady && text != null && !text.trim().isEmpty()) {
+                if (tts != null && ttsReady) {
                     tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "jadval-dosti-utterance");
                 }
             });
+            return true;
         }
         @JavascriptInterface public void stop() {
             runOnUiThread(() -> { if (tts != null) tts.stop(); });
