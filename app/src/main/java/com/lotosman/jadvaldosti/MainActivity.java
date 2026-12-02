@@ -79,7 +79,7 @@ public class MainActivity extends Activity {
             return out.toString("UTF-8");
         } catch (Exception e) {
             android.util.Log.e("JadvalDosti", "Could not read offline word bank", e);
-            return "{\\"version\\":0,\\"words\\":[]}";
+            return "{\"version\":0,\"words\":[]}";
         }
     }
 
