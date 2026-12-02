@@ -27,7 +27,7 @@ function allKeys(){return [...letters,...specials,...signs]}
 function showMessage(s){$('status').textContent=s}
 function drawKeys(){
  $('letters').innerHTML='';$('signs').innerHTML='';
- let available=phase==='group'?allKeys():phase==='combo'?group.slice():[...new Set(combo.map(t=>t.value))];
+ let available=phase==='group'?allKeys():phase==='combo'?[...new Set(group)]:[...new Set(combo.map(t=>t.value))];
  available.forEach(v=>{const host=(isMark(v)||signs.includes(v))?$('signs'):$('letters');addKey(host,v,v===' '?'فاصله':null)});
  if(phase==='group'){$('letters').innerHTML='';const ordered=[];letters.forEach(v=>{ordered.push(v);if(v==='ا')ordered.push(...specials)});ordered.forEach(v=>addKey($('letters'),v));signs.forEach(v=>addKey($('signs'),v,v===' '?'فاصله':null));}
 }
