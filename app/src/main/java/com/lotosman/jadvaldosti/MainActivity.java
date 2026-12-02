@@ -8,6 +8,11 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import java.util.Locale;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.FileInputStream;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
 
 public class MainActivity extends Activity {
     private WebView webView;
@@ -19,6 +24,8 @@ public class MainActivity extends Activity {
         super.onCreate(savedInstanceState);
         getWindow().setStatusBarColor(0xFF173F2B);
         getWindow().setNavigationBarColor(0xFF103B2A);
+
+        installWordBank();
 
         tts = new TextToSpeech(this, status -> {
             ttsChecked = true;
@@ -47,7 +54,37 @@ public class MainActivity extends Activity {
         webView.loadUrl("file:///android_asset/index.html");
     }
 
+    private void installWordBank() {
+        File folder = new File(getFilesDir(), "wordbank");
+        if (!folder.exists()) folder.mkdirs();
+        File target = new File(folder, "words.json");
+        try (InputStream in = getAssets().open("words.json");
+             FileOutputStream out = new FileOutputStream(target, false)) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+            out.flush();
+        } catch (Exception e) {
+            android.util.Log.e("JadvalDosti", "Could not install offline word bank", e);
+        }
+    }
+
+    private String readWordBank() {
+        File source = new File(new File(getFilesDir(), "wordbank"), "words.json");
+        try (FileInputStream in = new FileInputStream(source);
+             ByteArrayOutputStream out = new ByteArrayOutputStream()) {
+            byte[] buffer = new byte[8192];
+            int count;
+            while ((count = in.read(buffer)) != -1) out.write(buffer, 0, count);
+            return out.toString("UTF-8");
+        } catch (Exception e) {
+            android.util.Log.e("JadvalDosti", "Could not read offline word bank", e);
+            return "{\\"version\\":0,\\"words\\":[]}";
+        }
+    }
+
     private class TtsBridge {
+        @JavascriptInterface public String getWordBank() { return readWordBank(); }
         @JavascriptInterface public boolean isReady() {
             return ttsReady && tts != null;
         }
