@@ -15,7 +15,7 @@
 <script>
 (()=>{
 'use strict';
-const letters=[...'ابتثجچحخخدذرزژسشصضطظعغفقکگلمنوهی'.replace('خخ','خ')];
+const letters=[...'ابتثجچحخدذرزژسشصضطظعغفقکگلمنوهی','آ','ای','او','اَ','اِ','اُ'];
 const specials=[];
 const signs=['َ','ِ','ُ','ّ',' '];
 const $=id=>document.getElementById(id);
@@ -27,9 +27,14 @@ function allKeys(){return [...letters,...specials,...signs]}
 function showMessage(s){$('status').textContent=s}
 function drawKeys(){
  $('letters').innerHTML='';$('signs').innerHTML='';
- let available=phase==='group'?allKeys():phase==='combo'?[...new Set(group)]:[...new Set(combo.map(t=>t.value))];
- available.forEach(v=>{const host=(isMark(v)||signs.includes(v))?$('signs'):$('letters');addKey(host,v,v===' '?'فاصله':null)});
- if(phase==='group'){$('letters').innerHTML='';letters.forEach(v=>addKey($('letters'),v));signs.forEach(v=>addKey($('signs'),v,v===' '?'فاصله':null));}
+ if(phase==='group'){
+  // Draw each letter and each sign exactly once. Extended vowels remain ordinary letter keys.
+  letters.forEach(v=>addKey($('letters'),v));
+  signs.forEach(v=>addKey($('signs'),v,v===' '?'فاصله':null));
+  return;
+ }
+ let available=phase==='combo'?[...new Set(group)]:[...new Set(combo.map(t=>t.value))];
+ available.forEach(v=>{const host=isMark(v)||v===' '?$('signs'):$('letters');addKey(host,v,v===' '?'فاصله':null)});
 }
 function addKey(host,value,label){let b=document.createElement('button');b.type='button';b.className='key'+(value===' '?' word':'')+(isMark(value)?' mark-key':'');if(isMark(value)){let g=document.createElement('span');g.className='mark-symbol '+(value==='ِ'?'below':'above');g.textContent=value;b.append(g)}else b.textContent=label||value;b.dataset.value=value;b.setAttribute('aria-label',label||value);b.classList.toggle('selected',selectedNow.includes(value));b.onclick=()=>toggleSelect(value);host.append(b)}
 function toggleSelect(v){
