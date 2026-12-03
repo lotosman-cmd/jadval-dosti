@@ -2,6 +2,10 @@ package com.lotosman.jadvaldosti;
 
 import android.app.Activity;
 import android.os.Bundle;
+import android.content.Intent;
+import android.net.Uri;
+import android.webkit.WebResourceRequest;
+import android.widget.Toast;
 import android.speech.tts.TextToSpeech;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
@@ -45,13 +49,46 @@ public class MainActivity extends Activity {
         });
 
         webView = new WebView(this);
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return handleExternalLink(request.getUrl());
+            }
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return handleExternalLink(Uri.parse(url));
+            }
+        });
         webView.setWebChromeClient(new WebChromeClient());
         webView.getSettings().setJavaScriptEnabled(true);
         webView.getSettings().setDomStorageEnabled(true);
         webView.addJavascriptInterface(new TtsBridge(), "AndroidTTS");
         setContentView(webView);
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    private boolean handleExternalLink(Uri uri) {
+        if (uri == null) return false;
+        String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase(Locale.ROOT);
+        if ("file".equals(scheme) || "about".equals(scheme) || "javascript".equals(scheme)) return false;
+        try {
+            Intent intent;
+            if ("mailto".equals(scheme)) {
+                intent = new Intent(Intent.ACTION_SENDTO, uri);
+                intent = Intent.createChooser(intent, "ارسال ایمیل با...");
+            } else if ("https".equals(scheme) || "http".equals(scheme) ||
+                       "tg".equals(scheme) || "telegram".equals(scheme)) {
+                intent = new Intent(Intent.ACTION_VIEW, uri);
+            } else {
+                return false;
+            }
+            startActivity(intent);
+            return true;
+        } catch (Exception e) {
+            Toast.makeText(MainActivity.this,
+                "برنامه‌ای برای باز کردن این پیوند پیدا نشد.", Toast.LENGTH_LONG).show();
+            return true;
+        }
     }
 
     private void installWordBank() {
