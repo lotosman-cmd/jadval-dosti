@@ -54,12 +54,12 @@ jobs:
           fi
           BUILD_TOOLS="$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -n 1)"
           "$BUILD_TOOLS/zipalign" -f -p 4 "$APK" app-release-aligned.apk
-          "$BUILD_TOOLS/apksigner" sign \\
-            --ks "$RUNNER_TEMP/release-key.jks" \\
-            --ks-key-alias "$KEY_ALIAS" \\
-            --ks-pass "pass:$STORE_PASSWORD" \\
-            --key-pass "pass:$KEY_PASSWORD" \\
-            --out jadval-dosti-release.apk \\
+          "$BUILD_TOOLS/apksigner" sign \
+            --ks "$RUNNER_TEMP/release-key.jks" \
+            --ks-key-alias "$KEY_ALIAS" \
+            --ks-pass "pass:$STORE_PASSWORD" \
+            --key-pass "pass:$KEY_PASSWORD" \
+            --out jadval-dosti-release.apk \
             app-release-aligned.apk
           "$BUILD_TOOLS/apksigner" verify --verbose jadval-dosti-release.apk
 
